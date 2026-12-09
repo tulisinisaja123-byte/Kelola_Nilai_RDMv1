@@ -1,5 +1,5 @@
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiTpGeneratorModal } from "./components/AiTpGeneratorModal";
 import { AppHeader, type CloudSyncState } from "./components/AppHeader";
 import { GasCloudModal } from "./components/GasCloudModal";
@@ -1523,6 +1523,11 @@ export default function App() {
         classId={activeClassId}
         semester={appState.semester || "Genap"}
         materiListText={aiMateriListText}
+        gasConfig={gasConfig}
+        onOpenGasModal={() => {
+          setAiModalOpen(false);
+          setGasModalOpen(true);
+        }}
         onClose={() => setAiModalOpen(false)}
         onApplyTps={handleApplyAiTps}
         onToast={showToast}

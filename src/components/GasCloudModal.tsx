@@ -100,10 +100,10 @@ export const GasCloudModal: React.FC<GasCloudModalProps> = ({
         <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
           <div>
             <h3 className="text-sm font-extrabold flex items-center gap-2">
-              <span>☁️</span> Cloud Backup — Google Apps Script (Google Drive)
+              <span>☁️</span> Cloud Backup &amp; Mesin AI — Google Apps Script
             </h3>
             <p className="text-[11px] text-emerald-300 font-medium mt-0.5">
-              Simpan &amp; sinkronkan data nilai langsung ke Google Drive Anda — berjalan di Vercel, localhost, maupun file offline.
+              Simpan data ke Google Drive sekaligus jalankan Generator AI CP/ATP via Apps Script — jalan di Vercel, localhost, maupun HTML offline.
             </p>
           </div>
           <button
@@ -189,21 +189,36 @@ export const GasCloudModal: React.FC<GasCloudModalProps> = ({
                 Hapus isi bawaan, salin &amp; tempel kode di bawah, lalu tekan <strong>Simpan (Ctrl+S)</strong>.
               </li>
               <li>
-                Klik <strong>Terapkan (Deploy)</strong> → <strong>Deployment baru</strong> → pilih jenis{" "}
+                <strong>(Opsional untuk Generator AI):</strong> Di <code>script.google.com</code>, buka{" "}
+                <strong>Setelan Proyek (ikon ⚙️)</strong> → <strong>Properti Skrip (Script Properties)</strong>, lalu
+                tambahkan salah satu kredensial AI Anda: <code>GROQ_API_KEY</code>, <code>OPENAI_API_KEY</code>,{" "}
+                <code>GEMINI_API_KEY</code>, atau untuk Ollama tambahkan <code>OLLAMA_BASE_URL</code> (beserta{" "}
+                <code>OLLAMA_MODEL</code>, mis. <code>llama3.1</code>).
+              </li>
+              <li>
+                Klik <strong>Terapkan (Deploy)</strong> → <strong>Deployment baru</strong> (atau{" "}
+                <strong>Kelola Deployment → Edit → Versi Baru</strong> jika memperbarui skrip lama) → pilih{" "}
                 <strong>Aplikasi Web (Web app)</strong>.
               </li>
               <li>
                 Pilih <strong>Jalankan sebagai: Saya (Me)</strong> dan{" "}
                 <strong>Yang memiliki akses: Siapa saja (Anyone)</strong> → klik <strong>Terapkan</strong>, beri izin
-                akses Google Drive, lalu salin <strong>URL Aplikasi Web</strong>.
+                akses Google Drive &amp; permintaan eksternal, lalu salin <strong>URL Aplikasi Web</strong>.
               </li>
             </ol>
 
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 leading-relaxed">
-              <strong>💡 Jika muncul peringatan &ldquo;Google hasn&apos;t verified this app&rdquo;:</strong> Itu{" "}
-              <strong>normal &amp; aman</strong> karena skrip tersebut Anda buat sendiri di akun Google Anda untuk
-              menyimpan cadangan ke Drive pribadi Anda. Klik <strong>Advanced (Lanjutan)</strong> →{" "}
-              <strong>Go to ... (unsafe)</strong> → <strong>Allow / Continue (Izinkan)</strong>.
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 leading-relaxed space-y-1">
+              <p>
+                <strong>💡 Jika muncul peringatan &ldquo;Google hasn&apos;t verified this app&rdquo;:</strong> Itu{" "}
+                <strong>normal &amp; aman</strong> karena skrip tersebut Anda buat sendiri di akun Google Anda. Klik{" "}
+                <strong>Advanced (Lanjutan)</strong> → <strong>Go to ... (unsafe)</strong> →{" "}
+                <strong>Allow / Continue (Izinkan)</strong>.
+              </p>
+              <p>
+                <strong>🔑 Jika memperbarui skrip lama untuk fitur AI:</strong> Di editor <code>script.google.com</code>,
+                pilih fungsi <code>otorisasiIzinSekarang</code> lalu klik <strong>Jalankan (Run)</strong> sekali agar
+                izin koneksi eksternal (<code>UrlFetchApp</code>) disetujui, baru deploy <strong>Versi Baru</strong>.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end pt-1">
