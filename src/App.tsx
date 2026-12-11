@@ -925,7 +925,10 @@ export default function App() {
       aiModalOpen ||
       gasModalOpen ||
       semesterArchivesModalOpen ||
+<<<<<<< HEAD
       adminModalOpen ||
+=======
+>>>>>>> 7fa7c339cba00762f294d2e18381db1901d4604b
       customDialog,
   );
 
