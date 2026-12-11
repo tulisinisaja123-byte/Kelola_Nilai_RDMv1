@@ -36,9 +36,16 @@ interface AppHeaderProps {
   onDownloadGasCloud: () => void;
   onDisconnectGas: () => void;
   onOpenSemesterArchives: () => void;
+  isAdmin: boolean;
+  onOpenAdmin: () => void;
+  driveTokenReady: boolean;
+  driveBackupBusy: boolean;
+  driveLastBackupAt: string | null;
+  onBackupToPersonalDrive: () => void;
+  onRestoreFromPersonalDrive: () => void;
 }
 
-type DropdownId = "data" | "export" | "appdist" | "account" | null;
+type DropdownId = "data" | "export" | "appdist" | "cloud" | "account" | null;
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
   faviconUrl,
@@ -64,7 +71,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   cloudSyncState,
   gasConnected,
   gasLastSyncedAt,
-  onSignInGoogle: _onSignInGoogle,
+  onSignInGoogle,
   onSignOut,
   onForceSyncCloud,
   onOpenGasCloud,
@@ -72,6 +79,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onDownloadGasCloud,
   onDisconnectGas,
   onOpenSemesterArchives,
+  isAdmin,
+  onOpenAdmin,
+  driveTokenReady,
+  driveBackupBusy,
+  driveLastBackupAt,
+  onBackupToPersonalDrive,
+  onRestoreFromPersonalDrive,
 }) => {
   const [openMenu, setOpenMenu] = useState<DropdownId>(null);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
@@ -233,29 +247,31 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <div className="relative inline-flex rounded-lg shadow-sm shrink-0">
             <button
               type="button"
-              onClick={onExportExcelClass}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1.5 rounded-l-lg flex items-center gap-1 whitespace-nowrap transition"
-              title="Unduh Excel Kelas Aktif"
-            >
-              <span>📊</span> Excel Kelas
-            </button>
-            <button
-              type="button"
               onClick={(e) => toggleMenu("export", e)}
-              className="bg-teal-700 hover:bg-teal-600 text-white font-bold px-2 py-1.5 rounded-r-lg border-l border-teal-500 flex items-center gap-1 whitespace-nowrap transition"
-              title="Opsi Ekspor Semua Kelas & Word"
+              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap transition"
+              title="Opsi Ekspor Excel Kelas, Semua Kelas & Word"
             >
-              <span>Ekspor</span> <span className="text-[9px]">▼</span>
+              <span>📊</span> <span>Ekspor</span> <span className="text-[9px]">▼</span>
             </button>
             {openMenu === "export" && (
-              <div className="header-dropdown-menu absolute right-0 top-full mt-1.5 w-56 bg-slate-800 border border-slate-600 rounded-xl shadow-2xl py-1 z-50 text-left">
+              <div className="header-dropdown-menu absolute right-0 top-full mt-1.5 w-60 bg-slate-800 border border-slate-600 rounded-xl shadow-2xl py-1 z-50 text-left">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenMenu(null);
+                    onExportExcelClass();
+                  }}
+                  className="w-full px-3 py-2 text-left text-emerald-300 hover:bg-slate-700 flex items-center gap-2 font-bold transition"
+                >
+                  <span>📊</span> Excel Kelas Aktif (.xlsx)
+                </button>
                 <button
                   type="button"
                   onClick={() => {
                     setOpenMenu(null);
                     onExportExcelAll();
                   }}
-                  className="w-full px-3 py-2 text-left text-emerald-300 hover:bg-slate-700 flex items-center gap-2 font-bold transition"
+                  className="w-full px-3 py-2 text-left text-teal-300 hover:bg-slate-700 flex items-center gap-2 font-bold transition"
                 >
                   <span>📚</span> Excel Semua Kelas (.xlsx)
                 </button>
@@ -350,14 +366,51 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           )}
 
           {!authUser && !gasConnected && (
-            <button
-              type="button"
-              onClick={onOpenGasCloud}
-              className="bg-sky-600 hover:bg-sky-500 text-white font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm transition"
-              title="Hubungkan Cloud via Google Apps Script (Google Drive) atau Login Google"
-            >
-              <span>☁️</span> Masuk Cloud
-            </button>
+            <div className="relative inline-flex rounded-lg shadow-sm shrink-0">
+              <button
+                type="button"
+                onClick={(e) => toggleMenu("cloud", e)}
+                className="bg-sky-600 hover:bg-sky-500 text-white font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap transition"
+                title="Login Akun Google (Sinkron Cloud) atau hubungkan Google Drive"
+              >
+                <span>☁️</span> <span>Masuk Cloud</span> <span className="text-[9px]">▼</span>
+              </button>
+              {openMenu === "cloud" && (
+                <div className="header-dropdown-menu absolute right-0 top-full mt-1.5 w-64 bg-slate-800 border border-slate-600 rounded-xl shadow-2xl py-1.5 z-50 text-left">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onSignInGoogle();
+                    }}
+                    className="w-full px-3 py-2 text-left hover:bg-slate-700 transition"
+                  >
+                    <div className="text-sky-300 font-bold flex items-center gap-2">
+                      <span>🔑</span> Login Google (Cloud Otomatis)
+                    </div>
+                    <div className="text-[10px] text-slate-400 pl-6">
+                      Sinkron Cloud + cadangan JSON di Google Drive pribadi
+                    </div>
+                  </button>
+                  <div className="my-1 border-t border-slate-700" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onOpenGasCloud();
+                    }}
+                    className="w-full px-3 py-2 text-left hover:bg-slate-700 transition"
+                  >
+                    <div className="text-emerald-300 font-bold flex items-center gap-2">
+                      <span>📁</span> Google Drive (Apps Script)
+                    </div>
+                    <div className="text-[10px] text-slate-400 pl-6">
+                      Cadangkan JSON ke Google Drive pribadi Anda
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
           )}
 
           {!authUser && gasConnected && (
@@ -434,6 +487,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   >
                     <span>⚙️</span> Pengaturan Google Script
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onSignInGoogle();
+                    }}
+                    className="w-full px-3 py-2 text-left text-amber-300 hover:bg-slate-700 flex items-center gap-2 font-semibold transition"
+                  >
+                    <span>🔑</span> Login Akun Google (Cloud)
+                  </button>
                   <div className="my-1 border-t border-slate-700" />
                   <button
                     type="button"
@@ -448,6 +511,20 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 </div>
               )}
             </div>
+          )}
+
+          {authReady && authUser && isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpenMenu(null);
+                onOpenAdmin();
+              }}
+              className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-lg flex items-center gap-1 whitespace-nowrap shrink-0 shadow-sm transition"
+              title="Menu Admin: Pantau guru pengguna dari berbagai sekolah"
+            >
+              <span>🛡️</span> Admin
+            </button>
           )}
 
           {authReady && authUser && (
@@ -492,7 +569,31 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                             ? "⚠️ Gagal sinkron cloud — coba lagi"
                             : "✔ Data tersinkron otomatis di Cloud"}
                     </div>
+                    <div className="text-[10px] text-slate-300 pt-0.5">
+                      {driveBackupBusy
+                        ? "⏳ Memproses file Google Drive..."
+                        : driveLastBackupAt
+                          ? `📁 Drive: ${new Date(driveLastBackupAt).toLocaleString("id-ID", {
+                              dateStyle: "short",
+                              timeStyle: "short",
+                            })}`
+                          : driveTokenReady
+                            ? "📁 Google Drive pribadi siap"
+                            : "🔒 Klik Cadangkan ke Drive untuk izin sesi ini"}
+                    </div>
                   </div>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenMenu(null);
+                        onOpenAdmin();
+                      }}
+                      className="w-full px-3 py-2 text-left text-amber-300 hover:bg-slate-700 flex items-center gap-2 font-bold transition"
+                    >
+                      <span>🛡️</span> Menu Admin (Pantau Pengguna)
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -503,6 +604,45 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   >
                     <span>🔄</span> Sinkronkan ke Cloud Sekarang
                   </button>
+                  <button
+                    type="button"
+                    disabled={driveBackupBusy}
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onBackupToPersonalDrive();
+                    }}
+                    className="w-full px-3 py-2 text-left text-emerald-300 hover:bg-slate-700 disabled:opacity-50 flex items-center gap-2 font-bold transition"
+                  >
+                    <span>📁</span>{" "}
+                    {driveTokenReady
+                      ? "Cadangkan JSON ke Google Drive"
+                      : "Hubungkan & Cadangkan ke Drive"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={driveBackupBusy}
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onRestoreFromPersonalDrive();
+                    }}
+                    className="w-full px-3 py-2 text-left text-teal-300 hover:bg-slate-700 disabled:opacity-50 flex items-center gap-2 font-semibold transition"
+                  >
+                    <span>⬇️</span> Muat JSON dari Google Drive
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onOpenGasCloud();
+                    }}
+                    className="w-full px-3 py-2 text-left text-indigo-300 hover:bg-slate-700 flex items-center gap-2 font-semibold transition"
+                  >
+                    <span>✨</span>{" "}
+                    {gasConnected
+                      ? "Pengaturan Apps Script (AI ✔)"
+                      : "Atur Apps Script (Untuk AI CP/ATP)"}
+                  </button>
+                  <div className="my-1 border-t border-slate-700" />
                   <button
                     type="button"
                     onClick={() => {
